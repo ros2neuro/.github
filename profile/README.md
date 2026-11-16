@@ -66,7 +66,7 @@ Run the whole chain on a recorded GDF and open the feedback window (the wheel):
 xhost +local:                                     # let the container open windows on your screen
 docker run -it --rm \
     -e DISPLAY=$DISPLAY -e LIBGL_ALWAYS_SOFTWARE=1 -v /tmp/.X11-unix:/tmp/.X11-unix --network host \
-    ros2neuro ros2 launch ros2neuro_devel_test gaussian_wheel.launch.xml protocol:=calibration record:=false
+    ros2neuro ros2 launch ros2neuro_devel_test feedback_wheel.launch.py protocol:=calibration
 xhost -local:                                     # when you are done
 ```
 
@@ -79,7 +79,7 @@ distrobox enter ros2neuro_ppa
 
 # inside the container
 source /opt/ros/jazzy/setup.bash
-ros2 launch ros2neuro_devel_test gaussian_wheel.launch.xml protocol:=calibration record:=false
+ros2 launch ros2neuro_devel_test feedback_wheel.launch.py protocol:=calibration
 ```
 
 Notes on the GPU, the recordings, real amplifiers and LSL streams: [installation page of the documentation](https://ros2neuro.github.io/docs/installation/).
@@ -100,7 +100,7 @@ for r in \
     ros2neuro_filters ros2neuro_filters_dc ros2neuro_filters_butterworth \
     ros2neuro_filters_car ros2neuro_filters_laplacian ros2neuro_filters_blackman \
     ros2neuro_filters_flattop ros2neuro_filters_hamming ros2neuro_filters_hann \
-    ros2neuro_processing_spectral ros2neuro_processing_buffer ros2neuro_decoder \
+    ros2neuro_processing ros2neuro_processing_spectral ros2neuro_processing_buffer ros2neuro_processing_fbcsp ros2neuro_decoder \
     ros2neuro_decoder_lda ros2neuro_decoder_qda ros2neuro_decoder_svm \
     ros2neuro_decoder_gaussian ros2neuro_decoder_sklearn ros2neuro_decoder_braindecode ros2neuro_decoder_converters \
     ros2neuro_integrator ros2neuro_integrator_exponential ros2neuro_integrator_buffer \
@@ -158,10 +158,10 @@ ROS Python packages compiled against numpy 1.x (e.g. `cv_bridge`) do not like; r
 With any of the three, the whole chain without hardware (a GDF replayed through the filters, the decoder, the integrator, the control and the feedback):
 
 ```bash
-ros2 launch ros2neuro_devel_test gaussian_4class_bars.launch.xml protocol:=control record:=false
+ros2 launch ros2neuro_devel_test feedback_bars4.launch.py protocol:=control
 ```
 
-The [hardware-free tutorial](https://ros2neuro.github.io/docs/tutorials/hardware-free-pipeline/) explains it step by step, and `ros2neuro_devel_test` has launchers for the three protocols (calibration, evaluation, control).
+The [hardware-free tutorial](https://ros2neuro.github.io/docs/tutorials/hardware-free-pipeline/) explains it step by step, and `ros2neuro_devel_test` has complete pipelines (wheel, 2 bars, 4 bars) for the three protocols (calibration, evaluation, control).
 
 ---
 
@@ -191,6 +191,7 @@ Each colour is a **family**: a package that defines a base class and a generic n
 |---|---|---|
 | acquisition | `ros2neuro::acquisition::NeuroDevice` | `DummyDevice`, `LSLDevice`, `EGDDevice`, `EEGODevice`, `GUSBampDevice`, `XDFDevice` |
 | filters | `ros2neuro::filters::Filter<float>` | `DcFloat`, `ButterworthFloat`, `CarFloat`, `LaplacianFloat`, `HannFloat`, `HammingFloat`, `BlackmanFloat`, `FlattopFloat` (instances of the templates `Dc<T>`, ...) |
+| processing | `ros2neuro::processing::Processing` | `FFT`, `Welch`, `Spectrogram`, `Buffer`, `Fbcsp` |
 | decoder | `ros2neuro::decoder::Decoder` | `Gaussian`, `LDA`, `QDA`, `SVM`, `Sklearn`, `Braindecode` |
 | integrator | `ros2neuro::integrator::Integrator` | `Exponential`, `Buffer` |
 | recorder | `ros2neuro::recorder::NeuroRecorder` | `XDFRecorder` |
@@ -236,8 +237,10 @@ Every package is a separate repository. Details, parameters and topics of each o
 - [**ros2neuro_filters_hann**](https://github.com/ros2neuro/ros2neuro_filters_hann) Filters plugin for Hann window
 
 **Processing**
-- [**ros2neuro_processing_spectral**](https://github.com/ros2neuro/ros2neuro_processing_spectral) Spectral features (FFT, Welch PSD, spectrogram)
-- [**ros2neuro_processing_buffer**](https://github.com/ros2neuro/ros2neuro_processing_buffer) Sliding-window buffer of neuro data
+- [**ros2neuro_processing**](https://github.com/ros2neuro/ros2neuro_processing) Generic interface for processing (host node + plugin base class: `NeuroFrame` or `NeuroFeature` in, `NeuroFeature` out)
+- [**ros2neuro_processing_spectral**](https://github.com/ros2neuro/ros2neuro_processing_spectral) Processing plugins `FFT`, `Welch` (PSD) and `Spectrogram`
+- [**ros2neuro_processing_buffer**](https://github.com/ros2neuro/ros2neuro_processing_buffer) Processing plugin `Buffer`: sliding-window buffer of neuro data
+- [**ros2neuro_processing_fbcsp**](https://github.com/ros2neuro/ros2neuro_processing_fbcsp) Processing plugin `Fbcsp`: CSP log-variance of a bank of bands (one filter chain per band in front of it)
 
 **Decoding and integration**
 - [**ros2neuro_decoder**](https://github.com/ros2neuro/ros2neuro_decoder) Generic interface for decoders (`.r2nd` models + `manifest.yaml`)
@@ -264,7 +267,7 @@ Every package is a separate repository. Details, parameters and topics of each o
 - [**neurodraw**](https://github.com/ros2neuro/neurodraw) SDL2/OpenGL 2D graphics library for BCI feedback
 
 **Examples**
-- [**ros2neuro_devel_test**](https://github.com/ros2neuro/ros2neuro_devel_test) Hardware-free launchers (GDF replay) of complete closed loops, and a MATLAB check of the whole chain
+- [**ros2neuro_devel_test**](https://github.com/ros2neuro/ros2neuro_devel_test) Hardware-free tests of every stage (GDF replay checked against MATLAB) and complete closed loops to see the feedback
 
 ---
 
