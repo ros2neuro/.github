@@ -6,7 +6,16 @@
 
 **ros2neuro** is the ROS 2 successor of [ROS-Neuro](https://github.com/rosneuro): an open-source C++17 framework that builds a closed-loop brain–computer interface (BCI) out of ordinary ROS 2 nodes. Acquisition back-ends, filters, decoders, integrators, control, experimental protocols and feedback displays are interchangeable **plugins** that exchange a handful of typed messages (`NeuroFrame`, `NeuroFeature`, `NeuroPrediction`, `NeuroControl`, `NeuroEvent`). Neural signals become a data source at the same level as cameras, inertial sensors and controllers, and the BCI lives in the same graph as the robot it drives.
 
-📖 **Documentation, concepts and tutorials: <https://ros2neuro.github.io/docs/>**
+📖 **Documentation: <https://ros2neuro.github.io/docs/>**
+
+| Section of the documentation | What you find |
+|---|---|
+| [Installation](https://ros2neuro.github.io/docs/installation/) | apt packages, containers (Docker, Podman, Distrobox) or a build from source |
+| [Concepts](https://ros2neuro.github.io/docs/concepts/) | architecture, plugins, messages, topics, protocols and shared parameters |
+| [Packages](https://ros2neuro.github.io/docs/packages/) | every family (what it does, its base class) and every plugin |
+| [Tutorials](https://ros2neuro.github.io/docs/tutorials/) | from the ROS 2 you need to a complete pipeline, your first BCI programs, extending the stack |
+| [BCI decoders training](https://ros2neuro.github.io/docs/training/) | how the decoder models are made: motor imagery (`mi_training`, in development); P300 and SSVEP to come |
+| [Reproducibility](https://ros2neuro.github.io/docs/reproducibility/) | the tests of every package and of the whole pipeline, and the MATLAB and Python functions that redo each stage offline |
 
 ---
 
@@ -35,7 +44,7 @@ sudo apt update
 sudo apt install ros-jazzy-ros2neuro-full
 ```
 
-`ros-jazzy-ros2neuro-full` installs everything **except** the acquisition plugins that need a proprietary SDK (`ros2neuro_acquisition_antneuro`, `ros2neuro_acquisition_gusbamp`), which must be built from source (1.3). A single package can be installed on its own, e.g. `sudo apt install ros-jazzy-ros2neuro-filters`: the name is `ros-jazzy-` plus the package name with dashes.
+`ros-jazzy-ros2neuro-full` installs everything, including the acquisition plugins of the ANT Neuro eego and of the g.tec g.USBamp (`ros2neuro_acquisition_antneuro`, `ros2neuro_acquisition_gusbamp`): the manufacturer's SDK is not included, it is loaded at run time, and without it opening the amplifier fails with a clear message. A single package can be installed on its own, e.g. `sudo apt install ros-jazzy-ros2neuro-filters`: the name is `ros-jazzy-` plus the package name with dashes.
 
 Optional, to let `rosdep` resolve the ros2neuro packages when you build your own packages that depend on them:
 
@@ -82,7 +91,7 @@ source /opt/ros/jazzy/setup.bash
 ros2 launch ros2neuro_devel_test feedback_wheel.launch.py protocol:=calibration
 ```
 
-Notes on the GPU, the recordings, real amplifiers and LSL streams: [installation page of the documentation](https://ros2neuro.github.io/docs/installation/).
+Notes on the GPU, the recordings, real amplifiers and LSL streams: [installation page of the documentation](https://ros2neuro.github.io/docs/installation/) and its [container page](https://ros2neuro.github.io/docs/installation/container/).
 
 ### 1.3 Download the repositories and build them
 
@@ -117,7 +126,7 @@ source install/setup.bash
 ```
 
 * `neurodraw` (the graphics library of the feedback) is plain CMake: `colcon` builds it first.
-* The acquisition plugins for a proprietary SDK (`ros2neuro_acquisition_antneuro`, `ros2neuro_acquisition_gusbamp`) need the SDK installed: skip them with `colcon build --packages-skip ros2neuro_acquisition_antneuro ros2neuro_acquisition_gusbamp`.
+* The acquisition plugins for a proprietary SDK (`ros2neuro_acquisition_antneuro`, `ros2neuro_acquisition_gusbamp`) build without the SDK (it is loaded at run time): you only need it installed to open the amplifier.
 * A workspace sourced **after** `/opt/ros/jazzy` overlays the installed packages: install from apt and rebuild only the package you work on.
 
 ### 1.4 Python libraries for the scikit-learn and braindecode decoders (optional)
@@ -205,7 +214,7 @@ Parent and plugins share the namespace `ros2neuro::<family>`.
 
 ## 3. ros2neuro packages
 
-Every package is a separate repository. Details, parameters and topics of each one are in the [package documentation](https://ros2neuro.github.io/docs/packages/).
+Every package is a separate repository. Details, parameters and topics of each one are in the [package documentation](https://ros2neuro.github.io/docs/packages/); the tests and the replication of each one are in [Reproducibility](https://ros2neuro.github.io/docs/reproducibility/packages/).
 
 **Core**
 - [**ros2neuro_msgs**](https://github.com/ros2neuro/ros2neuro_msgs) Standard messages of the ros2neuro framework
@@ -267,7 +276,7 @@ Every package is a separate repository. Details, parameters and topics of each o
 - [**neurodraw**](https://github.com/ros2neuro/neurodraw) SDL2/OpenGL 2D graphics library for BCI feedback
 
 **Examples**
-- [**ros2neuro_devel_test**](https://github.com/ros2neuro/ros2neuro_devel_test) Hardware-free tests of every stage (GDF replay checked against MATLAB) and complete closed loops to see the feedback
+- [**ros2neuro_devel_test**](https://github.com/ros2neuro/ros2neuro_devel_test) Hardware-free tests of every stage and of the whole pipeline (GDF replay checked against MATLAB or Python), the `r2n_*` functions in MATLAB and Python, and complete closed loops to see the feedback
 
 ---
 
